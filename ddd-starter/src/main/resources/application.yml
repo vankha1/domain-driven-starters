@@ -1,0 +1,40 @@
+server:
+    port: 1122
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true # "kích hoạt chỉ số sức khỏe của circuit breakers" (true hoặc false)
+  endpoints:
+    web:
+      exposure:
+        include: "*" # "bao gồm các điểm cuối sức khỏe và thông tin"
+  endpoint:
+    health:
+      show-details: always # "hiển thị chi tiết sức khỏe" (never, when-authorized, always)
+
+resilience4j:
+  circuitBreaker:
+    instances:
+      checkRandom:
+        registerHealthIndicator: true # "đăng ký chỉ số sức khỏe" (true hoặc false)
+        slidingWindowSize: 10 # "kích thước cửa sập trượt" (số lần gọi để đánh giá tỷ lệ lỗi)
+        permittedNumberOfCallsInHalfOpenState: 3 # "cho phép bao nhiêu lần gọi khi đang ở trạng thái half-open"
+        slidingWindowType: TIME_BASED # "loại cửa sập trượt" (COUNT_BASED hoặc TIME_BASED)
+        minimumNumberOfCalls: 5 # "số lần gọi tối thiểu để đánh giá tỷ lệ lỗi"
+        waitDurationInOpenState: 5s # "thời gian chờ ở trạng thái mở" (khi circuit breaker mở, sẽ chờ trong khoảng thời gian này trước khi chuyển sang trạng thái half-open)
+        failureRateThreshold: 50 # "ngưỡng tỷ lệ lỗi" (khi tỷ lệ lỗi vượt quá ngưỡng này, circuit breaker sẽ mở)
+        eventConsumerBufferSize: 10 # "kích thước bộ đệm tiêu thụ sự kiện" (số lượng sự kiện tối đa được lưu trữ trong bộ đệm trước khi bị loại bỏ)
+
+  ratelimiter:
+    instances:
+      backendA:
+        limitForPeriod: 2
+        limitRefreshPeriod: 10s
+        timeoutDuration: 0
+        registerHealthIndicator: true
+        eventConsumerBufferSize: 100
+      backendB:
+        limitForPeriod: 6
+        limitRefreshPeriod: 500ms
+        timeoutDuration: 3s
